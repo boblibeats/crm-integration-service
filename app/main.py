@@ -10,20 +10,21 @@ def health_check():
     return {"status": "ok"}
 
 @app.post("/webhooks/zoho/deal-won")
-async def deal_won(request: Request, token: str = ""):
+async def deal_won(request: Request):
     """endpoint for Closed Won Zoho CRM deals"""
-    #check for correct token at constant time comparison
-    print("Content-Type:", request.headers.get("content-type"))
-    print("Payload keys:", list(payload.keys()))
-    print("Token received:", bool(token), "| Server token set:", bool(config.WEBHOOK_TOKEN))
-    if not secrets.compare_digest(token, config.WEBHOOK_TOKEN or ""):
-        raise HTTPException(status_code=401, detail="Invalid token")
 
     #read data either as JSON or form
     if request.headers.get("content-type", "").startswith("application/json"):
         payload = await request.json()
     else:
         payload = dict(await request.form())
+
+    #find token, check body first and then URL
+    token = payload.pop("token", None) or request.query_params.get("token", "")
+
+    #check for correct token at constant time comparison
+    if not secrets.compare_digest(token, config.WEBHOOK_TOKEN or ""):
+        raise HTTPException(status_code=401, detail="Invalid token")
 
     print("Received webhook", payload)
     return {"receieved": True}
