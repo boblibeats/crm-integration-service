@@ -44,7 +44,7 @@ def get_deal(deal_id: str = ""):
     response = httpx.get(
             f"{config.ZOHO_API_URL}/crm/v7/Deals/{deal_id}",
             headers={"Authorization": f"Zoho-oauthtoken {token}"},
-            params={"fields":"Deal_Name,Stage,Amount"},
+            params={"fields":"Deal_Name,Stage,Amount,Account_Name"},
         )
     response.raise_for_status()
     return response.json()["data"][0]
