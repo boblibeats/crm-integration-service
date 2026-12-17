@@ -38,6 +38,17 @@ def get_deals():
     response.raise_for_status()
     return response.json()["data"]
 
+def get_deal(deal_id: str = ""):
+    """fetches a deal by ID"""
+    token = get_access_token()
+    response = httpx.get(
+            f"{config.ZOHO_API_URL}/crm/v7/Deals/{deal_id}",
+            headers={"Authorization": f"Zoho-oauthtoken {token}"},
+            params={"fields":"Deal_Name,Stage,Amount"},
+        )
+    response.raise_for_status()
+    return response.json()["data"][0]
+
 def get_contacts():
     token = get_access_token()
     response = httpx.get(

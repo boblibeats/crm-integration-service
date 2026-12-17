@@ -1,6 +1,7 @@
 import secrets 
 from fastapi import FastAPI, HTTPException, Request
 from app import config
+from app.services.deal_won import handle_deal_won
 
 app = FastAPI()
 
@@ -27,4 +28,5 @@ async def deal_won(request: Request):
         raise HTTPException(status_code=401, detail="Invalid token")
 
     print("Received webhook", payload)
+    handle_deal_won(payload["deal_id"])
     return {"receieved": True}
